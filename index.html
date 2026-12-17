@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta property="og:title" content="工作英文學習｜廠商官方文件研讀" />
-    <meta property="og:description" content="結合可切換廠商官方英文文件閱讀、四級難度單字庫與單字測驗的工作英文自習工具。" />
+    <meta property="og:title" content="工作英文學習｜廠商官方文件閱讀器" />
+    <meta property="og:description" content="保留官方技術網頁完整編排格式、自動掃描單字畫線點擊查譯與點擊段落即時朗讀的工作英文自習工具。" />
     <meta property="og:type" content="website" />
     <title>工作英文學習｜廠商官方文件</title>
     <meta name="theme-color" content="#2563eb">
     <style>
-        /* 基礎頁面版面與固定視窗主卡片（完全沿用 bible_english.html 架構：頂部控制區常駐不動，下方內容獨立捲動） */
         html, body {
             height: 100%;
             margin: 0;
@@ -17,7 +16,7 @@
             background-color: #f8fafc;
             color: #1e293b;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            line-height: 1.55;
+            line-height: 1.6;
             overflow: hidden;
         }
         body {
@@ -28,23 +27,24 @@
             height: 100dvh;
             padding: 10px 14px;
         }
+        /* 放寬閱讀器最大寬度至 860px，讓官方技術網頁的表格、清單與階層標題更自然舒展 */
         .card {
             width: 100%;
-            max-width: 700px;
+            max-width: 860px;
             height: 100%;
             display: flex;
             flex-direction: column;
             background-color: #ffffff;
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
             overflow: hidden;
             transition: background-color 0.35s ease;
         }
         .pinned-header {
             flex-shrink: 0;
-            padding: 10px 16px 9px;
-            background-color: rgba(255, 255, 255, 0.56);
-            backdrop-filter: blur(6px);
+            padding: 10px 18px 9px;
+            background-color: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(8px);
             border-bottom: 1px solid rgba(148, 163, 184, 0.38);
             z-index: 10;
         }
@@ -53,7 +53,7 @@
             min-height: 0;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding: 10px 16px 24px;
+            padding: 14px 18px 32px;
         }
         .header-area {
             display: flex;
@@ -62,13 +62,7 @@
             gap: 8px;
             margin-bottom: 6px;
         }
-        .header-title-wrap {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            min-width: 0;
-        }
-        h2 {
+        h2.app-title {
             color: #0f172a;
             margin: 0;
             font-size: 1.12rem;
@@ -101,7 +95,6 @@
             color: #2563eb;
         }
 
-        /* 頂部常駐：廠商官方文件來源切換列 */
         .doc-source-row {
             display: flex;
             align-items: center;
@@ -123,12 +116,11 @@
             border-radius: 6px;
             font-size: 0.83rem;
             font-weight: 500;
-            background-color: rgba(255, 255, 255, 0.92);
+            background-color: rgba(255, 255, 255, 0.94);
             color: #0f172a;
             line-height: 1.3;
         }
 
-        /* 三大主功能分頁切換列 */
         .nav-tabs {
             display: flex;
             gap: 4px;
@@ -159,7 +151,6 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
         }
 
-        /* 共用四級難易度單行篩選膠囊列 */
         .level-filter-row {
             display: flex;
             align-items: center;
@@ -180,7 +171,7 @@
             padding: 3px 10px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
-            background-color: rgba(255, 255, 255, 0.88);
+            background-color: rgba(255, 255, 255, 0.9);
             color: #64748b;
             cursor: pointer;
             line-height: 1.35;
@@ -209,24 +200,11 @@
             color: #ffffff;
             font-weight: 600;
         }
-        .level-pill.pill-basic.active {
-            background-color: #15803d;
-            border-color: #15803d;
-        }
-        .level-pill.pill-inter.active {
-            background-color: #2563eb;
-            border-color: #2563eb;
-        }
-        .level-pill.pill-adv.active {
-            background-color: #7c3aed;
-            border-color: #7c3aed;
-        }
-        .level-pill.pill-theo.active {
-            background-color: #b45309;
-            border-color: #b45309;
-        }
+        .level-pill.pill-basic.active { background-color: #15803d; border-color: #15803d; }
+        .level-pill.pill-inter.active { background-color: #2563eb; border-color: #2563eb; }
+        .level-pill.pill-adv.active { background-color: #7c3aed; border-color: #7c3aed; }
+        .level-pill.pill-theo.active { background-color: #b45309; border-color: #b45309; }
 
-        /* 各難易度等級標籤色票 */
         .lvl-badge {
             display: inline-block;
             font-size: 0.74rem;
@@ -236,101 +214,53 @@
             line-height: 1.35;
             white-space: nowrap;
         }
-        .lvl-basic {
-            background-color: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-        }
-        .lvl-inter {
-            background-color: #eff6ff;
-            color: #2563eb;
-            border: 1px solid #bfdbfe;
-        }
-        .lvl-adv {
-            background-color: #f5f3ff;
-            color: #7c3aed;
-            border: 1px solid #ddd6fe;
-        }
-        .lvl-theo {
-            background-color: #fef3c7;
-            color: #b45309;
-            border: 1px solid #fde68a;
-        }
+        .lvl-basic { background-color: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .lvl-inter { background-color: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .lvl-adv { background-color: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
+        .lvl-theo { background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 
-        /* 分頁容器與頂部常駐子控制列 */
-        .tab-panel {
-            display: none;
-        }
-        .tab-panel.active {
-            display: block;
-        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
         .pinned-sub-controls {
             display: none;
             margin-top: 7px;
             padding-top: 7px;
             border-top: 1px dashed rgba(148, 163, 184, 0.45);
         }
-        .pinned-sub-controls.active {
-            display: block;
-        }
+        .pinned-sub-controls.active { display: block; }
 
-        /* 文件閱讀頂部單行整合控制列（章節選擇＋上下章＋朗讀／語速／標示／雙欄） */
+        /* 頂部閱讀器控制列：標題目錄快速跳轉 + 朗讀全文/語速/單字標示 */
         .reader-bar {
             display: flex;
             flex-wrap: nowrap;
             align-items: center;
             justify-content: space-between;
-            gap: 5px;
+            gap: 6px;
         }
         .reader-selects {
             display: flex;
             align-items: center;
-            gap: 3px;
+            gap: 5px;
             flex: 1 1 auto;
             min-width: 0;
         }
-        .reader-selects select {
-            padding: 4px 6px;
+        .toc-label {
+            font-size: 0.76rem;
+            color: #475569;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        #tocJumpSelect {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 4px 7px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
-            font-size: 0.83rem;
-            background-color: rgba(255, 255, 255, 0.92);
+            font-size: 0.82rem;
+            background-color: rgba(255, 255, 255, 0.94);
             color: #1e293b;
             line-height: 1.3;
-        }
-        #sectionSelect {
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-        .top-chap-arrow {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 24px;
-            height: 27px;
-            padding: 0;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            background-color: rgba(255, 255, 255, 0.92);
-            color: #475569;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: all 0.15s ease;
-        }
-        .top-chap-arrow:hover:not(:disabled) {
-            background-color: #f1f5f9;
-            border-color: #94a3b8;
-            color: #0f172a;
-        }
-        .top-chap-arrow:disabled {
-            opacity: 0.35;
-            cursor: default;
-        }
-        .top-chap-arrow svg {
-            width: 14px;
-            height: 14px;
-            display: block;
-            flex-shrink: 0;
         }
         .reader-tool-btns {
             display: flex;
@@ -345,10 +275,10 @@
             gap: 3px;
             font-size: 0.76rem;
             font-weight: 500;
-            padding: 3px 8px;
+            padding: 3px 9px;
             border-radius: 999px;
             border: 1px solid #cbd5e1;
-            background-color: rgba(255, 255, 255, 0.92);
+            background-color: rgba(255, 255, 255, 0.94);
             color: #475569;
             cursor: pointer;
             line-height: 1.35;
@@ -382,35 +312,15 @@
             display: block;
             flex-shrink: 0;
         }
-        .chapter-nav-bar {
+        .reader-tip-line {
+            margin-top: 4px;
+            font-size: 0.73rem;
+            color: #64748b;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            margin: 12px 0 4px;
-        }
-        .chapter-nav-btn {
-            padding: 6px 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            background-color: rgba(255, 255, 255, 0.88);
-            color: #334155;
-            font-size: 0.86rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .chapter-nav-btn:hover:not(:disabled) {
-            background-color: #f1f5f9;
-            border-color: #94a3b8;
-            color: #0f172a;
-        }
-        .chapter-nav-btn:disabled {
-            opacity: 0.4;
-            cursor: default;
         }
 
-        /* 閱讀中點選標示單字時的精簡單行字義小卡 */
         .word-inspect-card {
             display: none;
             background-color: #ffffff;
@@ -450,143 +360,159 @@
             flex-shrink: 0;
         }
 
-        /* 章節標題橫幅 */
-        .section-heading-box {
-            margin-bottom: 10px;
-            padding: 7px 11px;
-            background-color: rgba(255, 255, 255, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            border-radius: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-        .section-heading-title {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .section-heading-tag {
-            font-size: 0.75rem;
-            color: #64748b;
-            white-space: nowrap;
-        }
-
-        /* 逐段中英對照閱讀樣式 */
-        .verse-card {
-            background-color: rgba(255, 255, 255, 0.85);
-            border-radius: 8px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            border-left: 3px solid transparent;
-            transition: background-color 0.2s ease, border-color 0.2s ease;
-        }
-        .verse-card.speaking,
-        .verse-card.jumped {
-            background-color: #fef3c7;
-            border-left-color: #d97706;
-        }
-        .verse-en-row {
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-        }
-        .verse-num {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #2563eb;
-            flex-shrink: 0;
-            min-width: 24px;
-        }
-        .verse-en-text {
-            flex: 1;
-            font-size: 1.01rem;
-            line-height: 1.65;
-            color: #0f172a;
-        }
-        .verse-zh-text {
-            margin-top: 4px;
-            padding-left: 30px;
-            font-size: 0.92rem;
-            line-height: 1.65;
-            color: #475569;
-        }
-
-        /* 雙欄整節並列閱讀樣式 */
-        .parallel-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-        @media (max-width: 640px) {
-            .parallel-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        .parallel-col {
-            background-color: rgba(255, 255, 255, 0.86);
-            border: 1px solid #e2e8f0;
+        /* =====================================================================
+         * 原網頁排版閱讀器容器 (Reader View Typography)
+         * 保有原技術網頁的階層標題、縮排項目清單、表格、提示框與程式碼區塊
+         * ===================================================================== */
+        .doc-article-sheet {
+            background-color: #ffffff;
+            border: 1px solid rgba(203, 213, 225, 0.75);
             border-radius: 10px;
-            padding: 14px;
-            min-width: 0;
-        }
-        .parallel-col h4 {
-            margin: 0 0 10px 0;
-            font-size: 0.9rem;
-            color: #334155;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 6px;
-        }
-        .parallel-passage {
-            font-size: 0.96rem;
-            line-height: 1.82;
+            padding: 22px 26px 30px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
             color: #1e293b;
-            margin: 0;
+            font-size: 0.98rem;
+            line-height: 1.72;
+            overflow-wrap: break-word;
         }
-        .parallel-passage sup {
+        .doc-article-sheet h1,
+        .doc-article-sheet h2,
+        .doc-article-sheet h3,
+        .doc-article-sheet h4 {
+            color: #0f172a;
+            line-height: 1.35;
+            margin-top: 1.45em;
+            margin-bottom: 0.55em;
+            font-weight: 700;
+        }
+        .doc-article-sheet section:first-child > h1:first-child,
+        .doc-article-sheet section:first-child > h2:first-child,
+        .doc-article-sheet > h1:first-child,
+        .doc-article-sheet > h2:first-child {
+            margin-top: 0.1em;
+        }
+        .doc-article-sheet h1 {
+            font-size: 1.42rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .doc-article-sheet h2 {
+            font-size: 1.22rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 5px;
+        }
+        .doc-article-sheet h3 { font-size: 1.08rem; color: #1e3a8a; }
+        .doc-article-sheet h4 { font-size: 0.98rem; color: #334155; }
+        .doc-article-sheet p {
+            margin: 0.65em 0;
+        }
+        .doc-article-sheet ul,
+        .doc-article-sheet ol {
+            margin: 0.55em 0 0.85em;
+            padding-left: 1.55em;
+        }
+        .doc-article-sheet li {
+            margin-bottom: 0.38em;
+        }
+        .doc-article-sheet li > p {
+            margin: 0.25em 0;
+        }
+        .doc-article-sheet a {
             color: #2563eb;
-            font-weight: 600;
-            font-size: 0.72rem;
-            margin-right: 2px;
+            text-decoration: underline;
+        }
+        .doc-article-sheet img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        .doc-article-sheet pre,
+        .doc-article-sheet code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.88em;
+        }
+        .doc-article-sheet code {
+            background-color: #f1f5f9;
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: #0f172a;
+        }
+        .doc-article-sheet pre {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        .doc-article-sheet pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        .doc-article-sheet table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.9rem;
+        }
+        .doc-article-sheet th,
+        .doc-article-sheet td {
+            border: 1px solid #cbd5e1;
+            padding: 7px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .doc-article-sheet th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        /* Oracle / 技術文件常見的 Note / Important / Caution 提示框美化 */
+        .doc-article-sheet blockquote,
+        .doc-article-sheet .infoboxnote,
+        .doc-article-sheet .infoboxnotewarn,
+        .doc-article-sheet .note,
+        .doc-article-sheet .warning {
+            margin: 12px 0;
+            padding: 10px 14px;
+            background-color: #f8fafc;
+            border-left: 4px solid #64748b;
+            border-radius: 6px;
         }
 
-        /* 文件中可點選查義的單字底線標示 */
+        /* 可點擊起讀的段落互動回饋與朗讀/跳轉高亮 */
+        .tts-block {
+            border-radius: 5px;
+            transition: background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .tts-block:hover {
+            background-color: rgba(241, 245, 249, 0.7);
+        }
+        .tts-block.speaking,
+        .tts-block.jumped {
+            background-color: #fef3c7 !important;
+            box-shadow: -4px 0 0 #d97706, 0 0 0 3px #fef3c7;
+        }
+
+        /* 已收錄單字庫之彩色虛線標示 */
         .vocab-hit {
             border-bottom: 2px dotted #2563eb;
             cursor: pointer;
             border-radius: 2px;
             transition: background-color 0.12s ease;
         }
-        .vocab-hit:hover {
-            background-color: rgba(37, 99, 235, 0.13);
-        }
-        .vocab-hit.hit-basic {
-            border-bottom-color: #15803d;
-        }
-        .vocab-hit.hit-basic:hover {
-            background-color: rgba(21, 128, 61, 0.13);
-        }
-        .vocab-hit.hit-inter {
-            border-bottom-color: #2563eb;
-        }
-        .vocab-hit.hit-inter:hover {
-            background-color: rgba(37, 99, 235, 0.13);
-        }
-        .vocab-hit.hit-adv {
-            border-bottom-color: #7c3aed;
-        }
-        .vocab-hit.hit-adv:hover {
-            background-color: rgba(124, 58, 237, 0.13);
-        }
-        .vocab-hit.hit-theo {
-            border-bottom-color: #b45309;
-        }
-        .vocab-hit.hit-theo:hover {
-            background-color: rgba(180, 83, 9, 0.13);
-        }
+        .vocab-hit:hover { background-color: rgba(37, 99, 235, 0.13); }
+        .vocab-hit.hit-basic { border-bottom-color: #15803d; }
+        .vocab-hit.hit-basic:hover { background-color: rgba(21, 128, 61, 0.13); }
+        .vocab-hit.hit-inter { border-bottom-color: #2563eb; }
+        .vocab-hit.hit-inter:hover { background-color: rgba(37, 99, 235, 0.13); }
+        .vocab-hit.hit-adv { border-bottom-color: #7c3aed; }
+        .vocab-hit.hit-adv:hover { background-color: rgba(124, 58, 237, 0.13); }
+        .vocab-hit.hit-theo { border-bottom-color: #b45309; }
+        .vocab-hit.hit-theo:hover { background-color: rgba(180, 83, 9, 0.13); }
 
-        /* 發音小喇叭按鈕 */
         .speak-mini-btn {
             display: inline-flex;
             align-items: center;
@@ -614,7 +540,7 @@
             fill: currentColor;
         }
 
-        /* 單字庫搜尋與卡片列表 */
+        /* 單字庫與測驗樣式 */
         .vocab-search-bar {
             display: flex;
             gap: 6px;
@@ -628,7 +554,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             font-size: 0.86rem;
-            background-color: rgba(255, 255, 255, 0.92);
+            background-color: rgba(255, 255, 255, 0.94);
         }
         .vocab-meta-line {
             display: flex;
@@ -636,10 +562,9 @@
             align-items: center;
             font-size: 0.77rem;
             color: #64748b;
-            margin-bottom: 0;
         }
         .vocab-card {
-            background-color: rgba(255, 255, 255, 0.88);
+            background-color: rgba(255, 255, 255, 0.9);
             border: 1px solid #e2e8f0;
             border-radius: 10px;
             padding: 12px 14px;
@@ -658,38 +583,16 @@
             align-items: center;
             gap: 7px;
         }
-        .vocab-word {
-            font-size: 1.12rem;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .vocab-pos {
-            font-size: 0.82rem;
-            color: #64748b;
-            font-style: italic;
-        }
-        .vocab-meaning {
-            margin-top: 4px;
-            font-size: 0.96rem;
-            font-weight: 500;
-            color: #1e293b;
-        }
+        .vocab-word { font-size: 1.12rem; font-weight: 700; color: #0f172a; }
+        .vocab-pos { font-size: 0.82rem; color: #64748b; font-style: italic; }
+        .vocab-meaning { margin-top: 4px; font-size: 0.96rem; font-weight: 500; color: #1e293b; }
         .vocab-example-box {
             margin-top: 8px;
             padding-top: 8px;
             border-top: 1px dashed #e2e8f0;
             font-size: 0.9rem;
         }
-        .vocab-ex-en {
-            color: #334155;
-            line-height: 1.55;
-        }
-        .vocab-ex-zh {
-            color: #64748b;
-            font-size: 0.86rem;
-            margin-top: 3px;
-            line-height: 1.55;
-        }
+        .vocab-ex-en { color: #334155; line-height: 1.58; }
         .vocab-ref-link {
             display: inline-block;
             margin-top: 4px;
@@ -698,9 +601,7 @@
             cursor: pointer;
             text-decoration: none;
         }
-        .vocab-ref-link:hover {
-            text-decoration: underline;
-        }
+        .vocab-ref-link:hover { text-decoration: underline; }
         .load-more-btn {
             display: block;
             width: 100%;
@@ -708,28 +609,21 @@
             margin-top: 10px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            background-color: rgba(255, 255, 255, 0.88);
+            background-color: rgba(255, 255, 255, 0.9);
             color: #334155;
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
         }
-        .load-more-btn:hover {
-            background-color: #f1f5f9;
-        }
+        .load-more-btn:hover { background-color: #f1f5f9; }
 
-        /* 單字測驗區塊樣式 */
         .quiz-box {
-            background-color: rgba(255, 255, 255, 0.88);
+            background-color: rgba(255, 255, 255, 0.9);
             border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 18px 16px;
         }
-        .quiz-prompt-label {
-            font-size: 0.84rem;
-            color: #64748b;
-            margin-bottom: 6px;
-        }
+        .quiz-prompt-label { font-size: 0.84rem; color: #64748b; margin-bottom: 6px; }
         .quiz-meaning-title {
             font-size: 1.26rem;
             font-weight: 700;
@@ -737,11 +631,7 @@
             margin: 8px 0 16px;
             line-height: 1.4;
         }
-        .quiz-options {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .quiz-options { display: flex; flex-direction: column; gap: 8px; }
         .quiz-opt-btn {
             display: flex;
             align-items: center;
@@ -758,21 +648,9 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .quiz-opt-btn:hover:not(:disabled) {
-            border-color: #64748b;
-            background-color: #f8fafc;
-        }
-        .quiz-opt-btn.correct {
-            background-color: #dcfce7;
-            border-color: #16a34a;
-            color: #14532d;
-            font-weight: 700;
-        }
-        .quiz-opt-btn.wrong {
-            background-color: #fee2e2;
-            border-color: #dc2626;
-            color: #7f1d1d;
-        }
+        .quiz-opt-btn:hover:not(:disabled) { border-color: #64748b; background-color: #f8fafc; }
+        .quiz-opt-btn.correct { background-color: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+        .quiz-opt-btn.wrong { background-color: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
         .quiz-opt-num {
             display: inline-flex;
             align-items: center;
@@ -792,9 +670,7 @@
             border-top: 1px dashed #cbd5e1;
             display: none;
         }
-        .quiz-feedback.open {
-            display: block;
-        }
+        .quiz-feedback.open { display: block; }
         .quiz-next-btn {
             margin-top: 12px;
             padding: 9px 18px;
@@ -806,15 +682,17 @@
             font-weight: 600;
             cursor: pointer;
         }
-        .quiz-next-btn:hover {
-            background-color: #0f172a;
-        }
+        .quiz-next-btn:hover { background-color: #0f172a; }
 
         .empty-hint {
             text-align: center;
-            color: #64748b;
-            padding: 24px 12px;
-            font-size: 0.94rem;
+            color: #475569;
+            padding: 26px 14px;
+            font-size: 0.92rem;
+            line-height: 1.7;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
         }
         .footer-note {
             margin-top: 18px;
@@ -826,193 +704,85 @@
             line-height: 1.5;
         }
 
-        /* 檔案結構與資料格式說明視窗 */
-        .arch-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background-color: rgba(15, 23, 42, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 14px;
-        }
-        .arch-overlay.open {
-            display: flex;
-        }
-        .arch-dialog {
-            width: 100%;
-            max-width: 650px;
-            max-height: 86vh;
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .arch-dialog-head {
-            padding: 12px 16px;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .arch-dialog-body {
-            padding: 14px 16px 20px;
-            overflow-y: auto;
-            font-size: 0.86rem;
-            line-height: 1.65;
-            color: #334155;
-        }
-        .arch-pre {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px 12px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.78rem;
-            overflow-x: auto;
-            color: #0f172a;
-            margin: 6px 0 12px;
-            line-height: 1.5;
-        }
-
         @media (max-width: 640px) {
-            body {
-                padding: 0;
-            }
-            .card {
-                max-width: none;
-                border-radius: 0;
-                box-shadow: none;
-            }
-            .pinned-header {
-                padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 7px;
-            }
-            .scroll-content {
-                padding: 8px 12px 22px;
-            }
-            h2 {
-                font-size: 1.04rem;
-            }
-            .nav-tab-btn {
-                padding: 4px 6px;
-                font-size: 0.84rem;
-            }
-            .level-pills {
-                gap: 4px;
-            }
-            .level-pill {
-                font-size: 0.74rem;
-                padding: 3px 8px;
-            }
-            .reader-bar {
-                flex-wrap: wrap;
-            }
-            .reader-selects {
-                flex: 1 1 100%;
-            }
-            .reader-tool-btns {
-                flex-wrap: wrap;
-            }
-            .verse-card {
-                padding: 8px 10px;
-                margin-bottom: 6px;
-            }
-            .verse-en-text {
-                font-size: 0.97rem;
-                line-height: 1.58;
-            }
-            .verse-zh-text {
-                padding-left: 26px;
-                margin-top: 2px;
-                font-size: 0.89rem;
-                line-height: 1.55;
-            }
-        }
-
-        @media (max-height: 380px) {
-            html, body {
-                height: auto;
-                overflow: auto;
-            }
-            .card {
-                height: auto;
-                overflow: visible;
-            }
-            .scroll-content {
-                overflow: visible;
-            }
+            body { padding: 0; }
+            .card { max-width: none; border-radius: 0; box-shadow: none; }
+            .pinned-header { padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 7px; }
+            .scroll-content { padding: 10px 10px 24px; }
+            .doc-article-sheet { padding: 14px 14px 22px; font-size: 0.95rem; }
+            h2.app-title { font-size: 1.04rem; }
+            .nav-tab-btn { padding: 4px 6px; font-size: 0.84rem; }
+            .level-pills { gap: 4px; }
+            .level-pill { font-size: 0.74rem; padding: 3px 8px; }
+            .reader-bar { flex-wrap: wrap; }
+            .reader-selects { flex: 1 1 100%; }
+            .reader-tool-btns { flex-wrap: wrap; }
         }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <!-- 頂部固定不捲動控制區：標題、廠商文件切換、三頁籤、四級難度篩選與當前分頁工具列 -->
     <div id="pinnedHeader" class="pinned-header">
         <div class="header-area">
-            <div class="header-title-wrap">
-                <h2>工作英文學習</h2>
-            </div>
+            <h2 class="app-title">工作英文學習</h2>
             <div class="header-links">
-                <a id="rawPdfLink" href="https://docs.oracle.com/cd/A60725_05/pdf/oaug.pdf" target="_blank" rel="noopener noreferrer" class="about-link">↗ 開啟原廠 PDF</a>
-                <span class="header-sep" aria-hidden="true">｜</span>
-                <button type="button" class="about-link" onclick="toggleArchModal(true)">檔案結構說明</button>
+                <a id="rawPdfLink" href="#" target="_blank" rel="noopener noreferrer" class="about-link" style="display:none;">↗ 開啟原始網頁</a>
+                <span id="rawPdfSep" class="header-sep" aria-hidden="true" style="display:none;">｜</span>
+                <button type="button" class="about-link" onclick="reloadFromGoogleSheet()">↻ 重新讀取試算表</button>
             </div>
         </div>
 
-        <!-- 可切換廠商官方文件來源 -->
         <div class="doc-source-row">
             <label for="docSourceSelect" class="doc-source-label">官方文件：</label>
-            <select id="docSourceSelect" title="切換廠商英文官方文件來源" onchange="onDocSourceChange()"></select>
+            <select id="docSourceSelect" title="切換 Google Sheet 內維護的廠商英文官方文件" onchange="onDocSourceChange()">
+                <option value="">讀取 Google Sheet 中...</option>
+            </select>
         </div>
 
-        <!-- 主功能切換三頁籤 -->
         <div class="nav-tabs" role="tablist" aria-label="工作英文學習功能">
             <button type="button" class="nav-tab-btn active" data-tab="read" onclick="switchTab('read')">文件閱讀</button>
             <button type="button" class="nav-tab-btn" data-tab="vocab" onclick="switchTab('vocab')">單字庫</button>
             <button type="button" class="nav-tab-btn" data-tab="quiz" onclick="switchTab('quiz')">單字測驗</button>
         </div>
 
-        <!-- 共用四級難易度單行篩選列 -->
         <div class="level-filter-row">
             <div id="levelPillsContainer" class="level-pills"></div>
             <button type="button" class="level-reset-link" title="勾選全部難易度級別" onclick="selectAllLevels()">全選</button>
         </div>
 
-        <!-- 文件閱讀專屬頂部控制列與點字解釋小卡 -->
+        <!-- 整頁連續閱讀器控制列：章節快速跳轉錨點 + 朗讀/語速/單字畫線開關 -->
         <div id="pinnedReadControls" class="pinned-sub-controls active">
             <div class="reader-bar">
                 <div class="reader-selects">
-                    <button type="button" id="topPrevChapBtn" class="top-chap-arrow" title="上一節" aria-label="上一節" onclick="stepSection(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
-                    <select id="sectionSelect" title="選擇文件章節" onchange="onSectionChange()"></select>
-                    <button type="button" id="topNextChapBtn" class="top-chap-arrow" title="下一節" aria-label="下一節" onclick="stepSection(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+                    <span class="toc-label">章節跳轉：</span>
+                    <select id="tocJumpSelect" title="快速跳轉至本文各標題段落" onchange="onTocJumpChange()">
+                        <option value="">（整頁連續閱讀）</option>
+                    </select>
                 </div>
                 <div class="reader-tool-btns">
-                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleSectionEnglishTts()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>朗讀本節</span></button>
+                    <button type="button" id="chapterTtsBtn" class="pill-btn" onclick="toggleArticleEnglishTts()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>朗讀全文</span></button>
                     <button type="button" id="readerSpeedBtn" class="pill-btn speed-icon-btn" onclick="cycleTtsSpeed()" title="朗讀語速：中（點擊切換）" aria-label="朗讀語速：中"></button>
                     <button type="button" id="highlightToggleBtn" class="pill-btn active" aria-pressed="true" onclick="toggleWordHighlight()">單字標示</button>
-                    <button type="button" id="layoutToggleBtn" class="pill-btn" onclick="toggleReaderLayout()">雙欄整節</button>
                 </div>
+            </div>
+            <div class="reader-tip-line">
+                <span>💡 點擊畫線單字查中文；點擊任一段落空白處（或雙擊段落）即從該段開始朗讀</span>
             </div>
             <div id="wordInspectCard" class="word-inspect-card" role="region" aria-live="polite"></div>
         </div>
 
-        <!-- 單字庫專屬頂部搜尋列 -->
         <div id="pinnedVocabControls" class="pinned-sub-controls">
             <div class="vocab-search-bar">
-                <input type="search" id="vocabSearchInput" placeholder="搜尋英文術語、中文解釋或章節出處..." oninput="onVocabSearchInput()">
+                <input type="search" id="vocabSearchInput" placeholder="搜尋英文單字、自動中譯或章節出處..." oninput="onVocabSearchInput()">
                 <button type="button" id="vocabScopeBtn" class="pill-btn active" title="切換只看目前文件或跨文件全部單字" onclick="toggleVocabScope()">目前文件</button>
             </div>
             <div class="vocab-meta-line">
-                <span id="vocabCountText">載入單字庫中...</span>
-                <span id="vocabSourceText"></span>
+                <span id="vocabCountText">讀取 Google Sheet 單字庫中...</span>
+                <span id="vocabSourceText">來源：Google Sheet 即時直連</span>
             </div>
         </div>
 
-        <!-- 單字測驗專屬頂部範圍切換列 -->
         <div id="pinnedQuizControls" class="pinned-sub-controls">
             <div class="vocab-meta-line">
                 <span id="quizPoolMetaText">題庫範圍：目前文件</span>
@@ -1021,79 +791,26 @@
         </div>
     </div>
 
-    <!-- 下方獨立捲動內容區 -->
     <div id="scrollContent" class="scroll-content">
-        <!-- 分頁一：廠商官方文件中英閱讀 -->
         <section id="panel-read" class="tab-panel active" aria-label="文件閱讀">
-            <div id="sectionHeadingBox" class="section-heading-box"></div>
-            <div id="readerBody"><div class="empty-hint">正在載入廠商官方文件資料庫...</div></div>
-            <div class="chapter-nav-bar">
-                <button type="button" id="prevChapBtn" class="chapter-nav-btn" onclick="stepSection(-1)">← 上一節</button>
-                <button type="button" id="nextChapBtn" class="chapter-nav-btn" onclick="stepSection(1)">下一節 →</button>
-            </div>
+            <div id="readerBody"><div class="empty-hint">正在直接從您的 Google Sheet 讀取原網頁排版內容與單字庫...</div></div>
         </section>
 
-        <!-- 分頁二：分級單字庫 -->
         <section id="panel-vocab" class="tab-panel" aria-label="單字庫">
             <div id="vocabListContainer"></div>
             <button type="button" id="vocabLoadMoreBtn" class="load-more-btn" style="display: none;" onclick="loadMoreVocab()">顯示更多單字</button>
         </section>
 
-        <!-- 分頁三：四選一單字測驗（中選英） -->
         <section id="panel-quiz" class="tab-panel" aria-label="單字測驗">
             <div id="quizContainer" class="quiz-box"></div>
         </section>
 
         <div id="footerNote" class="footer-note">
-            英文原文節錄自廠商官方技術文件（如 Oracle Applications User's Guide）；僅供個人工作英文研讀自習使用。
+            100% 即時讀取自您的 Google Sheet（保有原技術網頁編排格式）。
         </div>
     </div>
 </div>
 
-<!-- 檔案結構與資料格式說明彈窗 -->
-<div id="archOverlay" class="arch-overlay" role="dialog" aria-modal="true" aria-label="檔案結構與資料格式說明" onclick="if(event.target===this)toggleArchModal(false)">
-    <div class="arch-dialog">
-        <div class="arch-dialog-head">
-            <strong style="color:#0f172a; font-size:0.96rem;">專案檔案結構與資料格式（對齊 bible_english 架構）</strong>
-            <button type="button" class="word-inspect-close" onclick="toggleArchModal(false)">✕</button>
-        </div>
-        <div class="arch-dialog-body">
-            <div><strong>1. 乾淨的純靜態 3 檔分離結構（免打包、可直接放 GitHub Pages）：</strong></div>
-            <pre class="arch-pre">work-english/
-├── index.html       # 主畫面、CSS 樣式與三頁籤/TTS/測驗互動邏輯
-├── work_docs.js     # WorkDocsManager：可切換的多廠商文件與章節中英段落資料
-└── work_vocab.js    # WorkVocabManager：支援 Google Sheet CSV 即時讀取 + 內建詞彙庫備援</pre>
-
-            <div><strong>2. 廠商文件資料格式（<code>work_docs.js</code>）：</strong></div>
-            <pre class="arch-pre">WorkDocsManager.DOCS = {
-  "oracle_oaug": {
-    id: "oracle_oaug",
-    vendor: "Oracle",
-    shortName: "Oracle OAUG",
-    title: "Oracle Applications User's Guide (Release 11)",
-    bgTint: "#fdf2f0",
-    sourceUrl: "https://docs.oracle.com/cd/A60725_05/pdf/oaug.pdf",
-    sections: {
-      "1": {
-        title: "Signing On &amp; Choosing a Responsibility",
-        paragraphs: [
-          { en: "To access Oracle Applications...", zh: "若要存取 Oracle 應用程式..." }
-        ]
-      }
-    }
-  }
-};</pre>
-
-            <div><strong>3. Google Sheet / 內建單字庫 8 欄格式（<code>work_vocab.js</code>）：</strong></div>
-            <pre class="arch-pre">單字 | 詞性 | 中文解釋 | 難易度(基礎/中級/進階/原廠專有) | 英文例句 | 中文對照 | 文件出處 | 文件代碼(如 oracle_oaug)</pre>
-            <div style="font-size:0.8rem; color:#64748b;">
-                ※ 與 <code>bible_vocab.js</code> 相同：只要在 <code>WorkVocabManager.SHEET_URL</code> 貼上 Google Sheet 分享網址即可遠端維護單字；若後三欄留白，前端會自動從 <code>WorkDocsManager</code> 搜尋該單字出現的第一個真實官方段落補齊例句與出處連結。
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 載入獨立拆分之廠商官方文件庫與單字庫引擎 -->
 <script src="work_docs.js"></script>
 <script src="work_vocab.js"></script>
 
@@ -1102,7 +819,7 @@
     const STOP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
 
     const STORAGE_KEY_LEVELS = "work_en_levels_v1";
-    const STORAGE_KEY_READER_POS = "work_en_pos_v1";
+    const STORAGE_KEY_READER_POS = "work_en_pos_v2";
     const STORAGE_KEY_TTS_SPEED = "work_en_tts_speed_idx_v1";
     const STORAGE_KEY_DOC_SCOPE = "work_en_doc_scope_only_v1";
 
@@ -1115,16 +832,18 @@
     ];
     const VOCAB_PAGE_SIZE = 60;
 
+    // 排除不進行單字畫線的標籤（例如程式碼區塊、超連結本身、script/style）
+    const SKIP_HIGHLIGHT_TAGS = new Set(["PRE", "CODE", "KBD", "SAMP", "SCRIPT", "STYLE", "A", "BUTTON", "SELECT", "TEXTAREA"]);
+
     const state = {
         activeTab: "read",
         activeLevels: new Set(["基礎", "中級", "進階", "原廠專有"]),
-        docId: "oracle_oaug",
-        sectionStr: "1",
+        docId: "",
         onlyCurrentDocVocab: true,
-        parallelMode: false,
         highlightWords: true,
         docsReady: false,
-        sectionKeys: [],
+        rawArticleHtml: "",
+        ttsBlocks: [],
         vocabList: [],
         vocabByKey: new Map(),
         vocabLookupMap: new Map(),
@@ -1132,11 +851,11 @@
         currentQuiz: null,
         lastQuizWordKey: "",
         ttsSpeedIdx: 2,
-        chapterTtsActive: false,
-        chapterTtsSession: 0,
-        chapterTtsStep: 0,
-        chapterTtsIdx: 0,
-        chapterSpeakFn: null
+        articleTtsActive: false,
+        articleTtsSession: 0,
+        articleTtsStep: 0,
+        articleTtsIdx: 0,
+        articleSpeakFn: null
     };
 
     function escapeHtml(str) {
@@ -1147,25 +866,27 @@
             .replace(/"/g, "&quot;");
     }
 
-    function toggleArchModal(open) {
-        const el = document.getElementById("archOverlay");
-        if (el) el.classList.toggle("open", Boolean(open));
-    }
-
     function applyDocThemeAndMeta() {
         const doc = WorkDocsManager.getDoc(state.docId);
         const cardEl = document.querySelector(".card");
-        if (cardEl && doc.bgTint) {
-            cardEl.style.backgroundColor = doc.bgTint;
-        }
         const pdfLink = document.getElementById("rawPdfLink");
+        const pdfSep = document.getElementById("rawPdfSep");
+        const footerEl = document.getElementById("footerNote");
+
+        if (!doc) {
+            if (cardEl) cardEl.style.backgroundColor = "#ffffff";
+            if (pdfLink) pdfLink.style.display = "none";
+            if (pdfSep) pdfSep.style.display = "none";
+            return;
+        }
+        if (cardEl) cardEl.style.backgroundColor = doc.bgTint || "#eef4ff";
         if (pdfLink && doc.sourceUrl) {
             pdfLink.href = doc.sourceUrl;
-            pdfLink.textContent = doc.sourceUrl.toLowerCase().endsWith(".pdf") ? "↗ 開啟原廠 PDF" : "↗ 開啟官方文件";
+            pdfLink.style.display = "inline";
+            if (pdfSep) pdfSep.style.display = "inline";
         }
-        const footerEl = document.getElementById("footerNote");
-        if (footerEl && doc.footerNote) {
-            footerEl.textContent = doc.footerNote;
+        if (footerEl) {
+            footerEl.textContent = `即時讀取自 Google Sheet｜目前文件：${doc.title}`;
         }
     }
 
@@ -1176,8 +897,7 @@
             const arr = JSON.parse(raw);
             if (Array.isArray(arr)) {
                 const validKeys = new Set(WorkVocabManager.LEVELS.map(l => l.key));
-                const picked = arr.filter(k => validKeys.has(k));
-                state.activeLevels = new Set(picked);
+                state.activeLevels = new Set(arr.filter(k => validKeys.has(k)));
             }
         } catch (_) {}
     }
@@ -1193,24 +913,16 @@
             const raw = localStorage.getItem(STORAGE_KEY_READER_POS);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed && parsed.docId && WorkDocsManager.DOCS[parsed.docId]) {
-                    state.docId = parsed.docId;
-                    state.sectionStr = String(parsed.sec || "1");
-                }
+                if (parsed && parsed.docId) state.docId = parsed.docId;
             }
             const scopeRaw = localStorage.getItem(STORAGE_KEY_DOC_SCOPE);
-            if (scopeRaw !== null) {
-                state.onlyCurrentDocVocab = scopeRaw === "1";
-            }
+            if (scopeRaw !== null) state.onlyCurrentDocVocab = scopeRaw === "1";
         } catch (_) {}
     }
 
     function saveReaderPos() {
         try {
-            localStorage.setItem(STORAGE_KEY_READER_POS, JSON.stringify({
-                docId: state.docId,
-                sec: state.sectionStr
-            }));
+            localStorage.setItem(STORAGE_KEY_READER_POS, JSON.stringify({ docId: state.docId }));
         } catch (_) {}
     }
 
@@ -1232,16 +944,13 @@
     }
 
     function toggleLevel(levelKey) {
-        if (state.activeLevels.has(levelKey)) {
-            state.activeLevels.delete(levelKey);
-        } else {
-            state.activeLevels.add(levelKey);
-        }
+        if (state.activeLevels.has(levelKey)) state.activeLevels.delete(levelKey);
+        else state.activeLevels.add(levelKey);
         saveLevelPrefs();
         rebuildActiveVocabLookupMap();
         renderLevelPills();
         closeWordInspectCard();
-        if (state.docsReady) renderCurrentSection();
+        refreshArticleHighlightsOnly();
         state.vocabRenderLimit = VOCAB_PAGE_SIZE;
         renderVocabList();
         startNewQuizQuestion();
@@ -1252,7 +961,7 @@
         saveLevelPrefs();
         rebuildActiveVocabLookupMap();
         renderLevelPills();
-        if (state.docsReady) renderCurrentSection();
+        refreshArticleHighlightsOnly();
         state.vocabRenderLimit = VOCAB_PAGE_SIZE;
         renderVocabList();
         startNewQuizQuestion();
@@ -1286,9 +995,7 @@
     }
 
     function switchTab(tabName) {
-        if (tabName !== "read") {
-            stopSectionEnglishTts();
-        }
+        if (tabName !== "read") stopArticleEnglishTts();
         state.activeTab = tabName;
         document.querySelectorAll(".nav-tab-btn").forEach(btn => {
             btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -1296,16 +1003,11 @@
         document.querySelectorAll(".tab-panel").forEach(panel => {
             panel.classList.toggle("active", panel.id === `panel-${tabName}`);
         });
-        const readCtrl = document.getElementById("pinnedReadControls");
-        const vocabCtrl = document.getElementById("pinnedVocabControls");
-        const quizCtrl = document.getElementById("pinnedQuizControls");
-        if (readCtrl) readCtrl.classList.toggle("active", tabName === "read");
-        if (vocabCtrl) vocabCtrl.classList.toggle("active", tabName === "vocab");
-        if (quizCtrl) quizCtrl.classList.toggle("active", tabName === "quiz");
+        document.getElementById("pinnedReadControls")?.classList.toggle("active", tabName === "read");
+        document.getElementById("pinnedVocabControls")?.classList.toggle("active", tabName === "vocab");
+        document.getElementById("pinnedQuizControls")?.classList.toggle("active", tabName === "quiz");
         resetScrollTop();
-        if (tabName === "quiz" && !state.currentQuiz) {
-            startNewQuizQuestion();
-        }
+        if (tabName === "quiz" && !state.currentQuiz) startNewQuizQuestion();
     }
 
     function syncScopeButtonsUI() {
@@ -1322,9 +1024,9 @@
             qBtn.textContent = state.onlyCurrentDocVocab ? "僅測目前文件" : "測驗全部文件";
         }
         if (qMeta) {
-            qMeta.textContent = state.onlyCurrentDocVocab
+            qMeta.textContent = (state.onlyCurrentDocVocab && curDoc)
                 ? `題庫範圍：${curDoc.shortName}`
-                : "題庫範圍：跨廠商全部文件";
+                : "題庫範圍：Google Sheet 全部文件";
         }
     }
 
@@ -1339,40 +1041,20 @@
         startNewQuizQuestion();
     }
 
-    function autoEnrichMissingExamples() {
-        const missingItems = state.vocabList.filter(it => !it.exampleEn);
-        if (missingItems.length === 0) return;
-
-        const allDocs = WorkDocsManager.getDocList();
-        missingItems.forEach(item => {
-            const escaped = item.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const pat = new RegExp("\\b" + escaped + "(?:s|es|ed|d|ing)?\\b", "i");
-            for (const doc of allDocs) {
-                if (item.docId && item.docId !== doc.id) continue;
-                let found = false;
-                for (const [secKey, secObj] of Object.entries(doc.sections || {})) {
-                    const paras = secObj.paragraphs || [];
-                    for (let i = 0; i < paras.length; i++) {
-                        if (pat.test(paras[i].en)) {
-                            item.exampleEn = paras[i].en;
-                            item.exampleZh = paras[i].zh || "";
-                            item.ref = `${doc.shortName} ${secKey}:${i + 1}`;
-                            if (!item.docId) item.docId = doc.id;
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (found) break;
-                }
-                if (found) break;
-            }
-        });
-    }
-
-    function initDocAndSectionSelectors() {
+    function initDocSelector() {
         const docSel = document.getElementById("docSourceSelect");
-        if (!docSel) return;
+        const tocSel = document.getElementById("tocJumpSelect");
         const docs = WorkDocsManager.getDocList();
+
+        if (docs.length === 0) {
+            if (docSel) docSel.innerHTML = `<option value="">（Google Sheet 尚無已擷取之文件）</option>`;
+            if (tocSel) tocSel.innerHTML = `<option value="">-</option>`;
+            state.docId = "";
+            applyDocThemeAndMeta();
+            syncScopeButtonsUI();
+            return;
+        }
+
         docSel.innerHTML = docs.map(d =>
             `<option value="${escapeHtml(d.id)}">[${escapeHtml(d.vendor)}] ${escapeHtml(d.title)}</option>`
         ).join("");
@@ -1381,73 +1063,31 @@
             state.docId = docs[0].id;
         }
         docSel.value = state.docId;
-        populateSectionSelector();
         applyDocThemeAndMeta();
         syncScopeButtonsUI();
-    }
-
-    function populateSectionSelector() {
-        const secSel = document.getElementById("sectionSelect");
-        if (!secSel) return;
-        const doc = WorkDocsManager.getDoc(state.docId);
-        const secObj = doc.sections || {};
-        state.sectionKeys = Object.keys(secObj).sort((a, b) => Number(a) - Number(b));
-        if (!state.sectionKeys.includes(state.sectionStr)) {
-            state.sectionStr = state.sectionKeys[0] || "1";
-        }
-        secSel.innerHTML = state.sectionKeys.map(k =>
-            `<option value="${escapeHtml(k)}">Sec ${escapeHtml(k)}. ${escapeHtml(secObj[k].title)}</option>`
-        ).join("");
-        secSel.value = state.sectionStr;
     }
 
     function onDocSourceChange() {
-        stopSectionEnglishTts();
+        stopArticleEnglishTts();
         closeWordInspectCard();
-        const docSel = document.getElementById("docSourceSelect");
-        state.docId = docSel.value || "oracle_oaug";
-        state.sectionStr = "1";
-        populateSectionSelector();
+        state.docId = document.getElementById("docSourceSelect").value || "";
         applyDocThemeAndMeta();
         syncScopeButtonsUI();
         saveReaderPos();
-        renderCurrentSection(null, true);
+        renderFullDocument(true);
         state.vocabRenderLimit = VOCAB_PAGE_SIZE;
         renderVocabList();
         startNewQuizQuestion();
     }
 
-    function onSectionChange() {
-        stopSectionEnglishTts();
-        closeWordInspectCard();
-        const secSel = document.getElementById("sectionSelect");
-        state.sectionStr = String(secSel.value || "1");
-        saveReaderPos();
-        renderCurrentSection(null, true);
-    }
-
-    function stepSection(offset) {
-        if (state.sectionKeys.length === 0) return;
-        const idx = state.sectionKeys.indexOf(state.sectionStr);
-        if (idx === -1) return;
-        const nextIdx = idx + offset;
-        if (nextIdx < 0 || nextIdx >= state.sectionKeys.length) return;
-        stopSectionEnglishTts();
-        closeWordInspectCard();
-        state.sectionStr = state.sectionKeys[nextIdx];
-        document.getElementById("sectionSelect").value = state.sectionStr;
-        saveReaderPos();
-        renderCurrentSection(null, true);
-    }
-
-    function toggleReaderLayout() {
-        state.parallelMode = !state.parallelMode;
-        const btn = document.getElementById("layoutToggleBtn");
-        if (btn) {
-            btn.classList.toggle("active", state.parallelMode);
-            btn.textContent = state.parallelMode ? "逐段對照" : "雙欄整節";
+    function onTocJumpChange() {
+        const sel = document.getElementById("tocJumpSelect");
+        const targetId = sel ? sel.value : "";
+        if (!targetId) return;
+        const el = document.getElementById(targetId);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-        if (state.docsReady) renderCurrentSection();
     }
 
     function toggleWordHighlight() {
@@ -1458,35 +1098,152 @@
             btn.setAttribute("aria-pressed", String(state.highlightWords));
         }
         if (!state.highlightWords) closeWordInspectCard();
-        if (state.docsReady) renderCurrentSection();
+        refreshArticleHighlightsOnly();
     }
 
-    function formatEnglishTextWithHighlights(text) {
-        if (!state.highlightWords || state.vocabLookupMap.size === 0) {
-            return escapeHtml(text);
+    // 保留捲動位置的無縫單字底線重繪（切換難度或開關單字標示時不跳回頁首）
+    function refreshArticleHighlightsOnly() {
+        const sc = document.getElementById("scrollContent");
+        const prevScroll = sc ? sc.scrollTop : 0;
+        const wasActiveIdx = state.articleTtsActive ? state.articleTtsIdx : -1;
+        renderFullDocument(false);
+        if (sc) sc.scrollTop = prevScroll;
+        if (wasActiveIdx >= 0 && state.ttsBlocks[wasActiveIdx]) {
+            state.ttsBlocks[wasActiveIdx].classList.add("speaking");
         }
+    }
+
+    // 使用 DOM TreeWalker 對原網頁 HTML 內的純文字節點進行單字庫畫線（完全不破壞原有排版標籤、表格與清單！）
+    function applyDomVocabHighlights(rootEl) {
+        if (!state.highlightWords || state.vocabLookupMap.size === 0 || !rootEl) return;
+
+        const walker = document.createTreeWalker(
+            rootEl,
+            NodeFilter.SHOW_TEXT,
+            {
+                acceptNode(node) {
+                    if (!node.nodeValue || !/[A-Za-z]{3,}/.test(node.nodeValue)) {
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    let p = node.parentElement;
+                    while (p && p !== rootEl) {
+                        if (SKIP_HIGHLIGHT_TAGS.has(p.tagName) || p.classList.contains("vocab-hit")) {
+                            return NodeFilter.FILTER_REJECT;
+                        }
+                        p = p.parentElement;
+                    }
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            }
+        );
+
+        const textNodes = [];
+        let cur;
+        while ((cur = walker.nextNode()) !== null) {
+            textNodes.push(cur);
+        }
+
         const tokenRegex = /[A-Za-z][A-Za-z'-]*/g;
-        let lastIdx = 0;
-        let out = "";
-        let m;
-        while ((m = tokenRegex.exec(text)) !== null) {
-            if (m.index > lastIdx) {
-                out += escapeHtml(text.slice(lastIdx, m.index));
-            }
-            const rawWord = m[0];
-            const hit = state.vocabLookupMap.get(rawWord.toLowerCase());
-            if (hit) {
+        textNodes.forEach(textNode => {
+            const text = textNode.nodeValue;
+            tokenRegex.lastIndex = 0;
+            let m;
+            let lastIdx = 0;
+            let frag = null;
+
+            while ((m = tokenRegex.exec(text)) !== null) {
+                const rawWord = m[0];
+                const hit = state.vocabLookupMap.get(rawWord.toLowerCase());
+                if (!hit) continue;
+
+                if (!frag) frag = document.createDocumentFragment();
+                if (m.index > lastIdx) {
+                    frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+                }
                 const meta = getLevelBadgeMeta(hit.level);
-                out += `<span class="vocab-hit ${meta.hitCls}" data-vocab-key="${escapeHtml(hit.key)}" onclick="inspectVocabWord('${escapeHtml(hit.key)}')">${escapeHtml(rawWord)}</span>`;
-            } else {
-                out += escapeHtml(rawWord);
+                const span = document.createElement("span");
+                span.className = `vocab-hit ${meta.hitCls}`;
+                span.dataset.vocabKey = hit.key;
+                span.textContent = rawWord;
+                frag.appendChild(span);
+                lastIdx = m.index + rawWord.length;
             }
-            lastIdx = m.index + rawWord.length;
+
+            if (frag) {
+                if (lastIdx < text.length) {
+                    frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+                }
+                textNode.parentNode.replaceChild(frag, textNode);
+            }
+        });
+    }
+
+    // 標記原網頁內所有可朗讀的段落/標題/清單項目，並建立章節快速跳轉目錄
+    function indexReadableBlocksAndToc(sheetEl, doc) {
+        state.ttsBlocks = [];
+        if (!sheetEl) return;
+
+        // 1. 建立頂部「章節跳轉」目錄（優先抓實際渲染出的 h1, h2, h3 標題）
+        const tocSel = document.getElementById("tocJumpSelect");
+        const headingEls = Array.from(sheetEl.querySelectorAll("h1, h2, h3"));
+        if (tocSel) {
+            if (headingEls.length > 0) {
+                const opts = headingEls.map((hEl, idx) => {
+                    if (!hEl.id) hEl.id = `native-heading-${idx + 1}`;
+                    const indent = hEl.tagName === "H3" ? "　· " : "";
+                    const titleTxt = (hEl.textContent || "").replace(/\s+/g, " ").trim();
+                    return `<option value="${escapeHtml(hEl.id)}">${indent}${escapeHtml(titleTxt.slice(0, 75))}</option>`;
+                });
+                tocSel.innerHTML = opts.join("");
+            } else if (doc && Array.isArray(doc.toc) && doc.toc.length > 0) {
+                tocSel.innerHTML = doc.toc.map(t =>
+                    `<option value="${escapeHtml(t.anchorId)}">${escapeHtml(t.title)}</option>`
+                ).join("");
+            } else {
+                tocSel.innerHTML = `<option value="">（整頁連續閱讀）</option>`;
+            }
         }
-        if (lastIdx < text.length) {
-            out += escapeHtml(text.slice(lastIdx));
+
+        // 2. 收集所有適合逐段朗讀的葉級文字區塊（標題、段落、清單項目、表格儲存格敘述）
+        const candidates = sheetEl.querySelectorAll("h1, h2, h3, h4, p, li, dd, blockquote");
+        candidates.forEach(el => {
+            // 若 li 裡面包了子層 p 或 ul/ol，讓內層 p/li 各自成為獨立朗讀單位，避免外層重複念兩遍
+            if (el.tagName === "LI" && el.querySelector("p, ul, ol")) return;
+            if (el.tagName === "BLOCKQUOTE" && el.querySelector("p, li")) return;
+            const cleanTxt = (el.textContent || "").replace(/\s+/g, " ").trim();
+            if (cleanTxt.length < 2 || !/[A-Za-z]{2,}/.test(cleanTxt)) return;
+
+            const idx = state.ttsBlocks.length;
+            el.classList.add("tts-block");
+            el.dataset.ttsIdx = String(idx);
+            state.ttsBlocks.push(el);
+        });
+    }
+
+    function renderFullDocument(resetScroll = false) {
+        const bodyEl = document.getElementById("readerBody");
+        if (!bodyEl) return;
+
+        const doc = WorkDocsManager.getDoc(state.docId);
+        if (!doc || !doc.fullHtml) {
+            state.ttsBlocks = [];
+            const errMsg = WorkDocsManager.getLastError() || "Google Sheet「文件段落」目前沒有任何資料。";
+            bodyEl.innerHTML = `
+                <div class="empty-hint">
+                    <strong>目前無任何預存文章（100% 純 Google Sheet 模式）</strong><br>
+                    ${escapeHtml(errMsg)}<br><br>
+                    請在您的 Google Sheet 打開「擴充功能 → Apps Script」貼上新版 <code>Code.gs</code> 並執行 <code>initTabsAndTestOracle</code> 與 <code>syncDocsAndScanVocab</code>，完成後點右上角「↻ 重新讀取試算表」。
+                </div>`;
+            return;
         }
-        return out;
+
+        bodyEl.innerHTML = `<article id="docArticleSheet" class="doc-article-sheet">${doc.fullHtml}</article>`;
+        const sheetEl = document.getElementById("docArticleSheet");
+
+        applyDomVocabHighlights(sheetEl);
+        indexReadableBlocksAndToc(sheetEl, doc);
+
+        if (resetScroll) resetScrollTop();
     }
 
     function inspectVocabWord(wordKey) {
@@ -1516,109 +1273,49 @@
         }
     }
 
-    function renderCurrentSection(highlightParaNum = null, resetScroll = false) {
-        if (!state.docsReady) return;
-        const doc = WorkDocsManager.getDoc(state.docId);
-        const secData = (doc.sections && doc.sections[state.sectionStr]) || { title: "", paragraphs: [] };
-        const paras = secData.paragraphs || [];
-
-        const headingBox = document.getElementById("sectionHeadingBox");
-        if (headingBox) {
-            headingBox.innerHTML = `
-                <span class="section-heading-title">Sec ${escapeHtml(state.sectionStr)}. ${escapeHtml(secData.title)}</span>
-                <span class="section-heading-tag">${escapeHtml(doc.shortName)} · 共 ${paras.length} 段</span>
-            `;
-        }
-
+    // 綁定文章閱讀區互動：
+    // 1. 點擊已畫線單字 (.vocab-hit) -> 開啟頂部單字中文解釋卡（不觸發整段朗讀）
+    // 2. 點擊段落空白處（或雙擊段落任意處）-> 立即從該段落開始往下連續朗讀！
+    (function bindArticleInteractions() {
         const bodyEl = document.getElementById("readerBody");
         if (!bodyEl) return;
 
-        if (state.parallelMode) {
-            const enHtml = paras.map((p, idx) => {
-                const pNum = idx + 1;
-                return `<span id="read-verse-${pNum}"><sup>[${pNum}]</sup> ${formatEnglishTextWithHighlights(p.en)}</span>`;
-            }).join(" ");
-
-            const zhHtml = paras.map((p, idx) => {
-                const pNum = idx + 1;
-                return `<span><sup>[${pNum}]</sup> ${escapeHtml(p.zh || "")}</span>`;
-            }).join(" ");
-
-            bodyEl.innerHTML = `
-                <div class="parallel-grid">
-                    <div class="parallel-col">
-                        <h4>英文原文 · ${escapeHtml(doc.shortName)}</h4>
-                        <p class="parallel-passage">${enHtml}</p>
-                    </div>
-                    <div class="parallel-col">
-                        <h4>中文實務對照</h4>
-                        <p class="parallel-passage">${zhHtml}</p>
-                    </div>
-                </div>
-            `;
-        } else {
-            bodyEl.innerHTML = paras.map((p, idx) => {
-                const pNum = idx + 1;
-                const jumpedCls = highlightParaNum === pNum ? " jumped" : "";
-                return `
-                    <div id="read-verse-${pNum}" class="verse-card${jumpedCls}">
-                        <div class="verse-en-row">
-                            <span class="verse-num">${state.sectionStr}:${pNum}</span>
-                            <div class="verse-en-text">${formatEnglishTextWithHighlights(p.en)}</div>
-                            <button type="button" class="speak-mini-btn" title="朗讀第 ${pNum} 段英文" onclick="speakSingleParagraph(${pNum})">${SPEAKER_SVG}</button>
-                        </div>
-                        <div class="verse-zh-text">${escapeHtml(p.zh || "")}</div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        const curPos = state.sectionKeys.indexOf(state.sectionStr);
-        const isFirst = curPos <= 0;
-        const isLast = curPos === -1 || curPos >= state.sectionKeys.length - 1;
-        ["prevChapBtn", "topPrevChapBtn"].forEach(id => {
-            const b = document.getElementById(id);
-            if (b) b.disabled = isFirst;
-        });
-        ["nextChapBtn", "topNextChapBtn"].forEach(id => {
-            const b = document.getElementById(id);
-            if (b) b.disabled = isLast;
-        });
-
-        if (highlightParaNum) {
-            const targetEl = document.getElementById(`read-verse-${highlightParaNum}`);
-            if (targetEl) {
-                setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+        bodyEl.addEventListener("click", (ev) => {
+            const hitEl = ev.target.closest(".vocab-hit");
+            if (hitEl) {
+                ev.stopPropagation();
+                const key = hitEl.dataset.vocabKey;
+                if (key) inspectVocabWord(key);
+                return;
             }
-        } else if (resetScroll) {
-            resetScrollTop();
-        }
-    }
+            // 若點擊超連結或使用者正在拖曳反白複製文字，不誤觸朗讀
+            if (ev.target.closest("a, button, input, select")) return;
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (sel && !sel.isCollapsed && String(sel).trim().length > 0) return;
 
+            const blockEl = ev.target.closest(".tts-block");
+            if (blockEl && blockEl.dataset.ttsIdx !== undefined) {
+                startArticleTtsFromIndex(Number(blockEl.dataset.ttsIdx));
+            }
+        });
+
+        bodyEl.addEventListener("dblclick", (ev) => {
+            if (ev.target.closest("a, button")) return;
+            const blockEl = ev.target.closest(".tts-block");
+            if (blockEl && blockEl.dataset.ttsIdx !== undefined) {
+                startArticleTtsFromIndex(Number(blockEl.dataset.ttsIdx));
+            }
+        });
+    })();
+
+    // 從單字庫點擊「出處」時，跳回閱讀頁籤並自動捲動定位到包含該例句的真實原網頁段落
     function jumpToVocabRefByKey(wordKey) {
         const item = state.vocabByKey.get(wordKey);
         if (!item) return;
 
-        let targetDocId = item.docId || "";
-        let secStr = "1";
-        let paraNum = null;
-
-        const m = String(item.ref || "").trim().match(/^(.*?)\s+(\d+)(?::(\d+))?$/);
-        if (m) {
-            const prefix = m[1].trim().toLowerCase();
-            secStr = m[2];
-            paraNum = m[3] ? parseInt(m[3], 10) : null;
-            if (!targetDocId) {
-                const matchedDoc = WorkDocsManager.getDocList().find(d =>
-                    d.shortName.toLowerCase() === prefix || d.title.toLowerCase().includes(prefix)
-                );
-                if (matchedDoc) targetDocId = matchedDoc.id;
-            }
-        }
-
-        if (!targetDocId || !WorkDocsManager.DOCS[targetDocId]) {
-            targetDocId = state.docId;
-        }
+        let targetDocId = item.docId || state.docId;
+        if (!WorkDocsManager.DOCS[targetDocId]) targetDocId = state.docId;
+        if (!targetDocId) return;
 
         switchTab("read");
         if (state.docId !== targetDocId) {
@@ -1627,11 +1324,33 @@
             if (docSel) docSel.value = targetDocId;
             applyDocThemeAndMeta();
             syncScopeButtonsUI();
+            saveReaderPos();
+            renderFullDocument(true);
         }
-        state.sectionStr = secStr;
-        populateSectionSelector();
-        saveReaderPos();
-        renderCurrentSection(paraNum);
+
+        document.querySelectorAll(".tts-block.jumped").forEach(el => el.classList.remove("jumped"));
+        const snippet = String(item.exampleEn || "").replace(/\s+/g, " ").trim().slice(0, 48).toLowerCase();
+        let targetEl = null;
+
+        if (snippet) {
+            targetEl = state.ttsBlocks.find(el =>
+                (el.textContent || "").replace(/\s+/g, " ").toLowerCase().includes(snippet)
+            );
+        }
+        if (!targetEl && item.ref) {
+            const secTitlePart = item.ref.split("·")[1]?.trim().toLowerCase();
+            if (secTitlePart) {
+                targetEl = state.ttsBlocks.find(el =>
+                    (el.textContent || "").replace(/\s+/g, " ").toLowerCase().includes(secTitlePart)
+                );
+            }
+        }
+
+        if (targetEl) {
+            targetEl.classList.add("jumped");
+            setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+            setTimeout(() => targetEl.classList.remove("jumped"), 3500);
+        }
     }
 
     function pickEnglishVoice() {
@@ -1639,7 +1358,6 @@
         const voices = window.speechSynthesis.getVoices() || [];
         const enVoices = voices.filter(v => /^en[-_]/i.test(v.lang) || /^en$/i.test(v.lang));
         if (enVoices.length === 0) return null;
-
         const score = (v) => {
             let s = 0;
             if (/^en[-_]US/i.test(v.lang)) s += 50;
@@ -1656,16 +1374,13 @@
             const raw = localStorage.getItem(STORAGE_KEY_TTS_SPEED);
             if (raw !== null) {
                 const idx = Number(raw);
-                if (Number.isInteger(idx) && idx >= 0 && idx < TTS_SPEED_STEPS.length) {
-                    state.ttsSpeedIdx = idx;
-                }
+                if (Number.isInteger(idx) && idx >= 0 && idx < TTS_SPEED_STEPS.length) state.ttsSpeedIdx = idx;
             }
         } catch (_) {}
     }
 
     function getCurrentTtsRate() {
-        const step = TTS_SPEED_STEPS[state.ttsSpeedIdx] || TTS_SPEED_STEPS[2];
-        return step.rate;
+        return (TTS_SPEED_STEPS[state.ttsSpeedIdx] || TTS_SPEED_STEPS[2]).rate;
     }
 
     function buildSpeedGaugeSvg(step) {
@@ -1683,23 +1398,20 @@
 
     function cycleTtsSpeed() {
         state.ttsSpeedIdx = (state.ttsSpeedIdx + 1) % TTS_SPEED_STEPS.length;
-        try {
-            localStorage.setItem(STORAGE_KEY_TTS_SPEED, String(state.ttsSpeedIdx));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY_TTS_SPEED, String(state.ttsSpeedIdx)); } catch (_) {}
         syncSpeedBtn();
-
-        if (state.chapterTtsActive && typeof state.chapterSpeakFn === "function") {
-            state.chapterTtsStep++;
+        if (state.articleTtsActive && typeof state.articleSpeakFn === "function") {
+            state.articleTtsStep++;
             if ("speechSynthesis" in window) {
                 try { window.speechSynthesis.cancel(); } catch (_) {}
             }
-            state.chapterSpeakFn(state.chapterTtsIdx);
+            state.articleSpeakFn(state.articleTtsIdx);
         }
     }
 
     function speakEnglishText(text) {
         if (!("speechSynthesis" in window) || !text) return;
-        stopSectionEnglishTts();
+        stopArticleEnglishTts();
         try {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(String(text));
@@ -1717,42 +1429,37 @@
         speakEnglishText(field === "example" ? item.exampleEn : item.word);
     }
 
-    function speakSingleParagraph(pNum) {
-        const doc = WorkDocsManager.getDoc(state.docId);
-        const paras = (doc.sections && doc.sections[state.sectionStr] && doc.sections[state.sectionStr].paragraphs) || [];
-        if (!paras[pNum - 1]) return;
-        speakEnglishText(paras[pNum - 1].en);
-    }
-
-    function stopSectionEnglishTts() {
-        state.chapterTtsSession++;
-        state.chapterTtsStep++;
-        state.chapterTtsActive = false;
-        state.chapterSpeakFn = null;
+    function stopArticleEnglishTts() {
+        state.articleTtsSession++;
+        state.articleTtsStep++;
+        state.articleTtsActive = false;
+        state.articleSpeakFn = null;
         if ("speechSynthesis" in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
         }
         const btn = document.getElementById("chapterTtsBtn");
         if (btn) {
             btn.classList.remove("active");
-            btn.innerHTML = `${SPEAKER_SVG}<span>朗讀本節</span>`;
+            btn.innerHTML = `${SPEAKER_SVG}<span>朗讀全文</span>`;
         }
-        document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
+        document.querySelectorAll(".tts-block.speaking").forEach(el => el.classList.remove("speaking"));
     }
 
-    function toggleSectionEnglishTts() {
-        if (state.chapterTtsActive) {
-            stopSectionEnglishTts();
+    function toggleArticleEnglishTts() {
+        if (state.articleTtsActive) {
+            stopArticleEnglishTts();
             return;
         }
-        if (!("speechSynthesis" in window)) return;
-        const doc = WorkDocsManager.getDoc(state.docId);
-        const paras = (doc.sections && doc.sections[state.sectionStr] && doc.sections[state.sectionStr].paragraphs) || [];
-        if (paras.length === 0) return;
+        startArticleTtsFromIndex(0);
+    }
 
-        stopSectionEnglishTts();
-        const mySession = state.chapterTtsSession;
-        state.chapterTtsActive = true;
+    function startArticleTtsFromIndex(startIdx) {
+        if (!("speechSynthesis" in window) || state.ttsBlocks.length === 0) return;
+        if (startIdx < 0 || startIdx >= state.ttsBlocks.length) return;
+
+        stopArticleEnglishTts();
+        const mySession = state.articleTtsSession;
+        state.articleTtsActive = true;
         const btn = document.getElementById("chapterTtsBtn");
         if (btn) {
             btn.classList.add("active");
@@ -1760,49 +1467,49 @@
         }
 
         const speakIdx = (idx) => {
-            if (mySession !== state.chapterTtsSession || !state.chapterTtsActive) return;
-            if (idx >= paras.length) {
-                stopSectionEnglishTts();
+            if (mySession !== state.articleTtsSession || !state.articleTtsActive) return;
+            if (idx >= state.ttsBlocks.length) {
+                stopArticleEnglishTts();
                 return;
             }
-            const curText = String(paras[idx].en || "").trim();
+            const blockEl = state.ttsBlocks[idx];
+            const curText = (blockEl ? blockEl.textContent : "").replace(/\s+/g, " ").trim();
             if (!curText) {
                 speakIdx(idx + 1);
                 return;
             }
-            state.chapterTtsIdx = idx;
-            const myStep = ++state.chapterTtsStep;
-            document.querySelectorAll(".verse-card.speaking").forEach(el => el.classList.remove("speaking"));
-            const vEl = document.getElementById(`read-verse-${idx + 1}`);
-            if (vEl && vEl.classList.contains("verse-card")) {
-                vEl.classList.add("speaking");
-                vEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+            state.articleTtsIdx = idx;
+            const myStep = ++state.articleTtsStep;
+            document.querySelectorAll(".tts-block.speaking").forEach(el => el.classList.remove("speaking"));
+            blockEl.classList.add("speaking");
+            blockEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
             const utter = new SpeechSynthesisUtterance(curText);
             const voice = pickEnglishVoice();
             utter.lang = voice ? voice.lang : "en-US";
             if (voice) utter.voice = voice;
             utter.rate = getCurrentTtsRate();
             utter.onend = () => {
-                if (mySession === state.chapterTtsSession && myStep === state.chapterTtsStep && state.chapterTtsActive) {
+                if (mySession === state.articleTtsSession && myStep === state.articleTtsStep && state.articleTtsActive) {
                     speakIdx(idx + 1);
                 }
             };
             utter.onerror = () => {
-                if (mySession === state.chapterTtsSession && myStep === state.chapterTtsStep) stopSectionEnglishTts();
+                if (mySession === state.articleTtsSession && myStep === state.articleTtsStep) stopArticleEnglishTts();
             };
             window.speechSynthesis.speak(utter);
         };
 
-        state.chapterSpeakFn = speakIdx;
-        speakIdx(0);
+        state.articleSpeakFn = speakIdx;
+        speakIdx(startIdx);
     }
 
     function boldTargetWordInExample(exampleText, word) {
         if (!exampleText) return "";
         if (!word) return escapeHtml(exampleText);
         const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const re = new RegExp("\\b(" + escaped + "(?:s|es|ed|d|ing)?|(?:" + escaped.slice(0, -1) + "(?:ies|ied|ing)))\\b", "gi");
+        const stem = escaped.length > 2 ? escaped.slice(0, -1) : escaped;
+        const re = new RegExp("\\b(" + escaped + "(?:s|es|ed|d|ing)?|" + stem + "(?:ies|ied|ing))\\b", "gi");
         let last = 0;
         let out = "";
         let m;
@@ -1816,7 +1523,7 @@
     }
 
     function matchesDocScope(item) {
-        if (!state.onlyCurrentDocVocab) return true;
+        if (!state.onlyCurrentDocVocab || !state.docId) return true;
         if (!item.docId) return true;
         return item.docId === state.docId;
     }
@@ -1850,14 +1557,18 @@
     function renderVocabList() {
         const listEl = document.getElementById("vocabListContainer");
         const countEl = document.getElementById("vocabCountText");
-        const srcEl = document.getElementById("vocabSourceText");
         const moreBtn = document.getElementById("vocabLoadMoreBtn");
         if (!listEl) return;
 
-        if (srcEl) {
-            srcEl.textContent = WorkVocabManager.getSourceType() === "sheet"
-                ? "來源：Google Sheet 共用單字庫"
-                : "來源：內建四級單字庫";
+        if (state.vocabList.length === 0) {
+            if (countEl) countEl.textContent = "目前單字庫共 0 字";
+            const err = WorkVocabManager.getLastError();
+            listEl.innerHTML = `<div class="empty-hint">
+                <strong>Google Sheet「單字庫」分頁目前是空的（0 字）</strong><br>
+                ${err ? escapeHtml(err) : "無任何預存假單字。請在 Google Sheet 執行 Apps Script 自動掃描並翻譯單字後，按右上角「↻ 重新讀取試算表」。"}
+            </div>`;
+            if (moreBtn) moreBtn.style.display = "none";
+            return;
         }
 
         if (state.activeLevels.size === 0) {
@@ -1869,12 +1580,11 @@
 
         const filtered = getFilteredVocab();
         if (countEl) {
-            const scopeNote = state.onlyCurrentDocVocab ? `目前文件符合 ${filtered.length} 字` : `符合條件 ${filtered.length} 字`;
-            countEl.textContent = `${scopeNote}（總詞庫共 ${state.vocabList.length} 字）`;
+            countEl.textContent = `符合條件 ${filtered.length} 字（Google Sheet 共 ${state.vocabList.length} 字）`;
         }
 
         if (filtered.length === 0) {
-            listEl.innerHTML = `<div class="empty-hint">找不到符合目前文件或搜尋條件的單字（可點選右上「目前文件」切換為全部文件）。</div>`;
+            listEl.innerHTML = `<div class="empty-hint">找不到符合條件的單字。</div>`;
             if (moreBtn) moreBtn.style.display = "none";
             return;
         }
@@ -1883,7 +1593,6 @@
         listEl.innerHTML = visible.map(item => {
             const badge = getLevelBadgeMeta(item.level);
             const safeKey = escapeHtml(item.key);
-
             return `
                 <article class="vocab-card">
                     <div class="vocab-card-head">
@@ -1899,10 +1608,9 @@
                         <div class="vocab-example-box">
                             <div class="vocab-ex-en">
                                 ${boldTargetWordInExample(item.exampleEn, item.word)}
-                                <button type="button" class="speak-mini-btn" style="margin-left: 4px;" title="朗讀英文例句" onclick="speakVocabByKey('${safeKey}', 'example')">${SPEAKER_SVG}</button>
+                                <button type="button" class="speak-mini-btn" style="margin-left: 4px;" title="朗讀英文原文例句" onclick="speakVocabByKey('${safeKey}', 'example')">${SPEAKER_SVG}</button>
                             </div>
-                            ${item.exampleZh ? `<div class="vocab-ex-zh">${escapeHtml(item.exampleZh)}</div>` : ""}
-                            ${item.ref ? `<a href="#" class="vocab-ref-link" onclick="jumpToVocabRefByKey('${safeKey}'); return false;">📖 ${escapeHtml(item.ref)}（點擊閱讀上下文）</a>` : ""}
+                            ${item.ref ? `<a href="#" class="vocab-ref-link" onclick="jumpToVocabRefByKey('${safeKey}'); return false;">📖 ${escapeHtml(item.ref)}（點擊跳至原文位置）</a>` : ""}
                         </div>
                     ` : ""}
                 </article>
@@ -1912,9 +1620,7 @@
         if (moreBtn) {
             const remain = filtered.length - visible.length;
             moreBtn.style.display = remain > 0 ? "block" : "none";
-            if (remain > 0) {
-                moreBtn.textContent = `顯示更多單字（尚有 ${remain} 字）`;
-            }
+            if (remain > 0) moreBtn.textContent = `顯示更多單字（尚有 ${remain} 字）`;
         }
     }
 
@@ -1929,9 +1635,9 @@
         if (!box) return;
 
         const activePool = state.vocabList.filter(it => state.activeLevels.has(it.level) && matchesDocScope(it));
-        if (activePool.length === 0) {
+        if (activePool.length < 4) {
             state.currentQuiz = null;
-            box.innerHTML = `<div class="empty-hint">目前勾選的難易度與文件範圍內沒有單字，請勾選上方難易度或切換為「測驗全部文件」。</div>`;
+            box.innerHTML = `<div class="empty-hint">目前題庫僅 ${activePool.length} 字（需至少 4 個單字才能進行四選一測驗）。<br>請先由 Google Sheet Apps Script 掃描單字後再試。</div>`;
             return;
         }
 
@@ -1941,10 +1647,7 @@
         const target = candidates[Math.floor(Math.random() * candidates.length)];
         state.lastQuizWordKey = target.key;
 
-        const distractorSources = [
-            ...activePool,
-            ...state.vocabList
-        ];
+        const distractorSources = [...activePool, ...state.vocabList];
         const usedKeys = new Set([target.key]);
         const distractorPool = [];
         distractorSources.forEach(item => {
@@ -1956,16 +1659,12 @@
 
         for (let i = distractorPool.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = distractorPool[i];
-            distractorPool[i] = distractorPool[j];
-            distractorPool[j] = tmp;
+            [distractorPool[i], distractorPool[j]] = [distractorPool[j], distractorPool[i]];
         }
         const options = [target, ...distractorPool.slice(0, 3)];
         for (let i = options.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = options[i];
-            options[i] = options[j];
-            options[j] = tmp;
+            [options[i], options[j]] = [options[j], options[i]];
         }
 
         state.currentQuiz = {
@@ -1978,7 +1677,7 @@
         const badge = getLevelBadgeMeta(target.level);
         box.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                <span class="quiz-prompt-label">請選出對應的英文專業單字（題庫共 ${activePool.length} 字）</span>
+                <span class="quiz-prompt-label">請選出對應的英文單字（題庫共 ${activePool.length} 字）</span>
                 <span class="lvl-badge ${badge.cls}">${escapeHtml(badge.text)}</span>
             </div>
             <div class="quiz-meaning-title">
@@ -2005,16 +1704,12 @@
         const isCorrect = choiceIdx === q.correctIdx;
         document.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
             btn.disabled = true;
-            if (idx === q.correctIdx) {
-                btn.classList.add("correct");
-            } else if (idx === choiceIdx && !isCorrect) {
-                btn.classList.add("wrong");
-            }
+            if (idx === q.correctIdx) btn.classList.add("correct");
+            else if (idx === choiceIdx && !isCorrect) btn.classList.add("wrong");
         });
 
         const t = q.target;
         const safeKey = escapeHtml(t.key);
-
         const fb = document.getElementById("quizFeedbackBox");
         if (fb) {
             fb.innerHTML = `
@@ -2025,9 +1720,8 @@
                 ${t.exampleEn ? `
                     <div class="vocab-ex-en">
                         ${boldTargetWordInExample(t.exampleEn, t.word)}
-                        <button type="button" class="speak-mini-btn" style="margin-left: 4px;" title="朗讀英文例句" onclick="speakVocabByKey('${safeKey}', 'example')">${SPEAKER_SVG}</button>
+                        <button type="button" class="speak-mini-btn" style="margin-left: 4px;" title="朗讀英文原文例句" onclick="speakVocabByKey('${safeKey}', 'example')">${SPEAKER_SVG}</button>
                     </div>
-                    ${t.exampleZh ? `<div class="vocab-ex-zh">${escapeHtml(t.exampleZh)}</div>` : ""}
                     ${t.ref ? `<a href="#" class="vocab-ref-link" onclick="jumpToVocabRefByKey('${safeKey}'); return false;">📖 ${escapeHtml(t.ref)}</a>` : ""}
                 ` : ""}
                 <div>
@@ -2039,16 +1733,10 @@
     }
 
     document.addEventListener("keydown", (ev) => {
-        if (ev.key === "Escape") {
-            toggleArchModal(false);
-            return;
-        }
         if (state.activeTab !== "quiz" || !state.currentQuiz) return;
         if (!state.currentQuiz.answered && ["1", "2", "3", "4"].includes(ev.key)) {
             const idx = Number(ev.key) - 1;
-            if (idx < state.currentQuiz.options.length) {
-                submitQuizChoice(idx);
-            }
+            if (idx < state.currentQuiz.options.length) submitQuizChoice(idx);
         } else if (state.currentQuiz.answered && ev.key === "Enter") {
             ev.preventDefault();
             startNewQuizQuestion();
@@ -2063,7 +1751,7 @@
             }
         } catch (_) {}
     }
-    window.addEventListener("pagehide", stopSectionEnglishTts);
+    window.addEventListener("pagehide", stopArticleEnglishTts);
 
     (function bindPinnedHeaderWheelForward() {
         const hdr = document.getElementById("pinnedHeader");
@@ -2078,22 +1766,33 @@
         }, { passive: false });
     })();
 
+    async function reloadFromGoogleSheet() {
+        stopArticleEnglishTts();
+        closeWordInspectCard();
+        const bodyEl = document.getElementById("readerBody");
+        if (bodyEl) bodyEl.innerHTML = `<div class="empty-hint">正在從 Google Sheet 即時同步原網頁排版與單字庫...</div>`;
+
+        const [, vocabItems] = await Promise.all([
+            WorkDocsManager.loadDocs(),
+            WorkVocabManager.loadVocab()
+        ]);
+
+        state.vocabList = vocabItems;
+        state.docsReady = true;
+        rebuildActiveVocabLookupMap();
+        initDocSelector();
+        renderFullDocument(true);
+        renderVocabList();
+        startNewQuizQuestion();
+    }
+
     window.onload = async function() {
         loadSavedSpeedPref();
         syncSpeedBtn();
         loadSavedLevelPrefs();
         loadSavedReaderPos();
         renderLevelPills();
-
-        state.vocabList = await WorkVocabManager.loadVocab();
-        state.docsReady = true;
-        autoEnrichMissingExamples();
-        rebuildActiveVocabLookupMap();
-
-        initDocAndSectionSelectors();
-        renderCurrentSection();
-        renderVocabList();
-        startNewQuizQuestion();
+        await reloadFromGoogleSheet();
     };
 </script>
 
